@@ -101,7 +101,7 @@ def get_datagen():
 
 # ─── 1B: Video Frame Preprocessing ──────────────────────────────────────────
 
-# Load Haar Cascade once
+# Load The Haar Cascade (pre-trained face detector from OpenCV)
 _cascade_path = cv2.data.haarcascades + "haarcascade_frontalface_default.xml"
 _face_cascade = cv2.CascadeClassifier(_cascade_path)
 
@@ -122,7 +122,7 @@ def preprocess_frame(frame):
         gray, scaleFactor=1.1, minNeighbors=5, minSize=(30, 30)
     )
 
-    if len(faces) == 0:
+    if len(faces) == 0:  # Check if the frame contain a face or not
         return None
 
     # Take the largest face
