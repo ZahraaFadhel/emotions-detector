@@ -1,8 +1,10 @@
 .venv
 myenv
-/data
-claude.md
+data/*
+claude*
 .vscode
 __pycache__/
 .ipynb_checkpoints/
 .cache/
+results/preprocessing_test/*
+*Zone.Identifier
