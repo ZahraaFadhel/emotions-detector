@@ -1,0 +1,8 @@
+.venv
+myenv
+/data
+claude.md
+.vscode
+__pycache__/
+.ipynb_checkpoints/
+.cache/
