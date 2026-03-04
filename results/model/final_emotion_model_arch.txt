@@ -1,0 +1,215 @@
+======================================================================
+MODEL ARCHITECTURE — VGG-style CNN V2 (Wide + L2 Regularization)
+======================================================================
+
+Model: "sequential"
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┓
+┃ Layer (type)                    ┃ Output Shape           ┃       Param # ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━┩
+│ conv2d (Conv2D)                 │ (None, 48, 48, 64)     │           640 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ batch_normalization             │ (None, 48, 48, 64)     │           256 │
+│ (BatchNormalization)            │                        │               │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ activation (Activation)         │ (None, 48, 48, 64)     │             0 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ conv2d_1 (Conv2D)               │ (None, 48, 48, 64)     │        36,928 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ batch_normalization_1           │ (None, 48, 48, 64)     │           256 │
+│ (BatchNormalization)            │                        │               │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ activation_1 (Activation)       │ (None, 48, 48, 64)     │             0 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ max_pooling2d (MaxPooling2D)    │ (None, 24, 24, 64)     │             0 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dropout (Dropout)               │ (None, 24, 24, 64)     │             0 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ conv2d_2 (Conv2D)               │ (None, 24, 24, 128)    │        73,856 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ batch_normalization_2           │ (None, 24, 24, 128)    │           512 │
+│ (BatchNormalization)            │                        │               │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ activation_2 (Activation)       │ (None, 24, 24, 128)    │             0 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ conv2d_3 (Conv2D)               │ (None, 24, 24, 128)    │       147,584 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ batch_normalization_3           │ (None, 24, 24, 128)    │           512 │
+│ (BatchNormalization)            │                        │               │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ activation_3 (Activation)       │ (None, 24, 24, 128)    │             0 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ max_pooling2d_1 (MaxPooling2D)  │ (None, 12, 12, 128)    │             0 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dropout_1 (Dropout)             │ (None, 12, 12, 128)    │             0 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ conv2d_4 (Conv2D)               │ (None, 12, 12, 256)    │       295,168 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ batch_normalization_4           │ (None, 12, 12, 256)    │         1,024 │
+│ (BatchNormalization)            │                        │               │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ activation_4 (Activation)       │ (None, 12, 12, 256)    │             0 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ conv2d_5 (Conv2D)               │ (None, 12, 12, 256)    │       590,080 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ batch_normalization_5           │ (None, 12, 12, 256)    │         1,024 │
+│ (BatchNormalization)            │                        │               │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ activation_5 (Activation)       │ (None, 12, 12, 256)    │             0 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ max_pooling2d_2 (MaxPooling2D)  │ (None, 6, 6, 256)      │             0 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dropout_2 (Dropout)             │ (None, 6, 6, 256)      │             0 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ conv2d_6 (Conv2D)               │ (None, 6, 6, 512)      │     1,180,160 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ batch_normalization_6           │ (None, 6, 6, 512)      │         2,048 │
+│ (BatchNormalization)            │                        │               │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ activation_6 (Activation)       │ (None, 6, 6, 512)      │             0 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ conv2d_7 (Conv2D)               │ (None, 6, 6, 512)      │     2,359,808 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ batch_normalization_7           │ (None, 6, 6, 512)      │         2,048 │
+│ (BatchNormalization)            │                        │               │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ activation_7 (Activation)       │ (None, 6, 6, 512)      │             0 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ max_pooling2d_3 (MaxPooling2D)  │ (None, 3, 3, 512)      │             0 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dropout_3 (Dropout)             │ (None, 3, 3, 512)      │             0 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ flatten (Flatten)               │ (None, 4608)           │             0 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense (Dense)                   │ (None, 512)            │     2,359,808 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ batch_normalization_8           │ (None, 512)            │         2,048 │
+│ (BatchNormalization)            │                        │               │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ activation_8 (Activation)       │ (None, 512)            │             0 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dropout_4 (Dropout)             │ (None, 512)            │             0 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_1 (Dense)                 │ (None, 256)            │       131,328 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ batch_normalization_9           │ (None, 256)            │         1,024 │
+│ (BatchNormalization)            │                        │               │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ activation_9 (Activation)       │ (None, 256)            │             0 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dropout_5 (Dropout)             │ (None, 256)            │             0 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_2 (Dense)                 │ (None, 7)              │         1,799 │
+└─────────────────────────────────┴────────────────────────┴───────────────┘
+ Total params: 21,552,983 (82.22 MB)
+ Trainable params: 7,182,535 (27.40 MB)
+ Non-trainable params: 5,376 (21.00 KB)
+ Optimizer params: 14,365,072 (54.80 MB)
+
+
+
+Test Accuracy: 0.6825 (68%)
+Test Loss: 1.0991
+Version: v2
+
+
+======================================================================
+ARCHITECTURE RATIONALE
+======================================================================
+
+Why VGG-style (stacked 3×3 convolutions)?
+---------------------------------------------
+Two stacked 3×3 convolutions have the same effective receptive field as
+a single 5×5 convolution, but with fewer parameters and an extra
+non-linearity between them — making the model more expressive per
+parameter. This pattern is well-suited to small 48×48 grayscale images
+where deeper architectures (ResNet, EfficientNet) would overfit on the
+limited ~28k training samples.
+
+Why 4 blocks with increasing depth (64→128→256→512)?
+----------------------------------------------------
+Block 1 (64 filters):  Capture low-level features — edges, gradients, textures.
+Block 2 (128 filters): Combine into mid-level patterns — eyebrow curves, mouth corners.
+Block 3 (256 filters): Encode expression-specific spatial patterns — furrowed brows,
+                       raised cheeks, wide eyes.
+Block 4 (512 filters): Capture holistic expression representations combining multiple
+                       facial action units. The wider 512-filter block (vs 256 in V1)
+                       gives enough capacity to distinguish confusable emotions
+                       (Fear vs. Surprise, Sad vs. Neutral).
+
+Why L2 regularization (λ=1e-4)?
+---------------------------------
+L2 penalizes large weight values, pushing toward smoother decision boundaries.
+On FER2013 (~28k images, noisy labels), without L2 the wider 512-filter block
+overfits rapidly. L2 works synergistically with Dropout: Dropout prevents
+co-adaptation (structural regularization), L2 prevents weight explosion
+(magnitude regularization).
+
+Why BatchNormalization after every layer?
+------------------------------------------
+Normalizes activations to zero-mean/unit-variance, preventing internal covariate
+shift. Enables 10× higher learning rate (0.001 vs 0.0001) without divergence.
+Also acts as implicit regularizer (noise from batch statistics).
+
+Why Dropout (0.25 in conv, 0.5 in FC)?
+----------------------------------------
+Conv blocks: mild 0.25 rate preserves spatial information while preventing
+feature map co-adaptation. FC layers: aggressive 0.5 rate (dropping half the
+neurons) is essential — FC layers hold most parameters and are the primary
+source of overfitting.
+
+Why two Dense layers (512→256)?
+--------------------------------
+A single Dense(256) in V1 was a bottleneck — could not learn complex enough
+decision boundaries for 7 emotions. Dense(512) provides a high-dimensional
+intermediate representation; Dense(256) compresses before softmax. With
+Dropout(0.5) + L2, this larger head does not overfit.
+
+Why no class weights?
+----------------------
+FER2013 has severe class imbalance (Disgust: 436 vs Happy: 7,215). Class
+weights (even sqrt-dampened, max ratio 4.1×) caused the model to over-predict
+the minority class, crashing val_accuracy to ~1.5%. L2 regularization + heavy
+augmentation handle generalization across all classes instead.
+
+
+======================================================================
+ITERATION LOG — How we arrived at the final architecture
+======================================================================
+
+V1 (baseline):
+  Architecture: 4 blocks (64→128→256→256), Dense(256), no L2
+  Config: LR=0.0001, batch=128, sqrt-dampened class weights
+  Result: ~32% val acc at epoch 5. Class weights destabilized training
+          (Disgust over-predicted, val_accuracy crashed to 1.5%).
+  Diagnosis: Block 4 too narrow (256), LR too low, augmentation too light,
+             class weights harmful.
+
+V2 (final — this model):
+  Architecture: 4 blocks (64→128→256→512), Dense(512→256), L2(1e-4)
+  Config: LR=0.001, batch=64, NO class weights, heavy augmentation
+         (pad 6px crop, brightness ±15%, contrast 0.8-1.2×, noise σ=0.03)
+  Result: 68% test accuracy. Fast convergence, good generalization.
+  Key insight: Higher LR (enabled by BN) + L2 + heavy augmentation is
+               more effective than class weights for handling imbalance.
+
+V3 (experimental — ResNet-style):
+  Architecture: Skip connections, Global Average Pooling, label smoothing
+  Config: Cosine LR decay, softened class weights
+  Result: Competitive with V2 but more complex. V2 chosen for simplicity.
+
+
+======================================================================
+TRAINING DETAILS
+======================================================================
+
+Total epochs trained: 69
+Best epoch (EarlyStopping restored weights): 57
+Best val_accuracy: 0.6782
+Best val_loss: 1.0781
+Final test accuracy: 0.6825 (68%)
+
+Callbacks used:
+  - TensorBoard(log_dir="logs/", histogram_freq=1, write_graph=True)
+  - EarlyStopping(val_accuracy, patience=12, restore_best_weights=True)
+  - ReduceLROnPlateau(val_loss, factor=0.5, patience=4)
+  - ModelCheckpoint(val_accuracy, save_best_only=True)
