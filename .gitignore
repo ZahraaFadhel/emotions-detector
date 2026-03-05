@@ -8,3 +8,4 @@ __pycache__/
 .cache/
 results/preprocessing_test/*
 *Zone.Identifier
+results/model/*.keras
