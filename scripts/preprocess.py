@@ -10,6 +10,7 @@ Provides:
 
 import os
 import sys
+import json
 
 # Suppress TF/CUDA log spam
 os.environ["TF_CPP_MIN_LOG_LEVEL"] = "3"
@@ -18,6 +19,7 @@ os.environ["CUDA_VISIBLE_DEVICES"] = "-1"
 import numpy as np
 import pandas as pd
 import cv2
+import tensorflow as tf
 from sklearn.model_selection import train_test_split
 from tensorflow.keras.utils import to_categorical
 from tensorflow.keras.preprocessing.image import ImageDataGenerator
@@ -31,6 +33,17 @@ DATA_DIR = os.path.join(
 RESULTS_DIR = os.path.join(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "results"
 )
+MODEL_PATH = os.path.join(RESULTS_DIR, "model", "final_emotion_model.keras")
+
+EMOTION_MAP = {
+    0: "Angry",
+    1: "Disgust",
+    2: "Fear",
+    3: "Happy",
+    4: "Sad",
+    5: "Surprise",
+    6: "Neutral",
+}
 
 # ─── 1A: CSV Data Loading ───────────────────────────────────────────────────
 
@@ -138,11 +151,18 @@ def preprocess_frame(frame):
 if __name__ == "__main__":
     video_path = os.path.join(RESULTS_DIR, "preprocessing_test", "input_video.mp4")
     output_dir = os.path.join(RESULTS_DIR, "preprocessing_test")
+    emotions_json_path = os.path.join(output_dir, "detected_emotions.json")
     os.makedirs(output_dir, exist_ok=True)
+
+    if not os.path.exists(MODEL_PATH):
+        print(f"Error: Model not found at {MODEL_PATH}")
+        sys.exit(1)
 
     if not os.path.exists(video_path):
         print(f"Error: Video not found at {video_path}")
         sys.exit(1)
+
+    model = tf.keras.models.load_model(MODEL_PATH)
 
     cap = cv2.VideoCapture(video_path)
     fps = cap.get(cv2.CAP_PROP_FPS)
@@ -152,6 +172,7 @@ if __name__ == "__main__":
     frame_interval = int(fps)  # 1 frame per second
     frame_idx = 0
     saved_count = 0
+    detected = []
 
     print(f"Processing video: {video_path} (FPS={fps:.1f})")
 
@@ -163,11 +184,24 @@ if __name__ == "__main__":
         if frame_idx % frame_interval == 0:
             result = preprocess_frame(frame)
             if result is not None:
+                prediction = model.predict(result, verbose=0)
+                emotion_idx = int(np.argmax(prediction[0]))
+                emotion_name = EMOTION_MAP.get(emotion_idx, "Unknown")
+                confidence = float(prediction[0][emotion_idx])
+
                 # Convert back to uint8 for saving
                 img = (result.squeeze() * 255).astype(np.uint8)
-                save_path = os.path.join(output_dir, f"image{saved_count}.png")
+                image_name = f"image{saved_count}.png"
+                save_path = os.path.join(output_dir, image_name)
                 cv2.imwrite(save_path, img)
-                print(f"  Saved {save_path}")
+                detected.append(
+                    {
+                        "image_name": image_name,
+                        "emotion": emotion_name,
+                        "confidence": round(confidence, 4),
+                    }
+                )
+                print(f"  Saved {save_path} -> {emotion_name} ({confidence:.2%})")
                 saved_count += 1
             else:
                 print(f"  Frame {frame_idx}: no face detected, skipping")
@@ -175,4 +209,8 @@ if __name__ == "__main__":
         frame_idx += 1
 
     cap.release()
+    with open(emotions_json_path, "w", encoding="utf-8") as f:
+        json.dump(detected, f, indent=2)
+
     print(f"Done. Saved {saved_count} preprocessed face images.")
+    print(f"Emotion labels JSON: {emotions_json_path}")

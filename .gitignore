@@ -6,7 +6,8 @@ claude*
 __pycache__/
 .ipynb_checkpoints/
 .cache/
-results/preprocessing_test/*
+results/preprocessing_test/*.png
+results/preprocessing_test/*.json
 *Zone.Identifier
 results/model/*.keras
 *.keras

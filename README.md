@@ -27,12 +27,25 @@ data/
 ## Usage
 
 ### Preprocess (video test)
-Extract face crops from a 20-second video to verify preprocessing:
+Extract face crops from a video to verify preprocessing:
 ```bash
 # Place your video at results/preprocessing_test/input_video.mp4, then:
 python scripts/preprocess.py
 ```
-Outputs 48×48 grayscale face crops as `results/preprocessing_test/image0.png` … `imageN.png`.
+Outputs:
+- 48x48 grayscale face crops as `results/preprocessing_test/image0.png` ... `imageN.png`
+- Emotion labels JSON at `results/preprocessing_test/detected_emotions.json`
+
+`detected_emotions.json` format:
+```json
+[
+	{
+		"image_name": "image0.png",
+		"emotion": "Neutral",
+		"confidence": 0.5698
+	}
+]
+```
 
 ### Train
 ```bash
@@ -53,7 +66,7 @@ tensorboard --logdir=./logs
 ```bash
 python scripts/predict.py
 ```
-Output: `Accuracy on test set: XX%`
+Output: `Accuracy on test set: 68%`
 
 ### Validation Analysis
 ```bash
@@ -71,6 +84,11 @@ Reading video stream ...
 Preprocessing ...
 11:11:11s : Happy , 73%
 ```
+The preview window overlays:
+- A face bounding box
+- The detected emotion + confidence at the top-left of the box
+- Emotion-specific colors for both box and label (e.g. Happy=gold, Angry=red, Sad=blue)
+
 Press `q` to quit.
 
 ## Model Architecture — VGG-style CNN V2 (Wider + L2 Regularization)

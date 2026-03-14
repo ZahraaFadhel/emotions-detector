@@ -34,7 +34,6 @@ absl.logging.set_verbosity(absl.logging.ERROR)
 
 # Add scripts dir to path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from preprocess import preprocess_frame
 
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MODEL_PATH = os.path.join(PROJECT_ROOT, "results", "model", "final_emotion_model.keras")
@@ -51,6 +50,21 @@ EMOTION_MAP = {
     5: "Surprise",
     6: "Neutral",
 }
+
+# BGR colors for OpenCV overlays.
+EMOTION_COLORS = {
+    "Angry": (0, 0, 255),
+    "Disgust": (0, 128, 0),
+    "Fear": (128, 0, 128),
+    "Happy": (0, 215, 255),
+    "Sad": (255, 0, 0),
+    "Surprise": (0, 255, 255),
+    "Neutral": (192, 192, 192),
+}
+
+# Reuse OpenCV's built-in frontal-face detector for drawing bounding boxes.
+_cascade_path = cv2.data.haarcascades + "haarcascade_frontalface_default.xml"
+_face_cascade = cv2.CascadeClassifier(_cascade_path)
 
 
 def main():
@@ -101,7 +115,9 @@ def main():
 
     last_prediction_time = 0
     prediction_interval = 1.0  # seconds
-    current_text = ""  # Persistent overlay — only changes when emotion changes
+    current_text = ""
+    current_bbox = None  # (x, y, w, h) for the face currently being tracked
+    current_color = (0, 255, 0)
 
     try:
         while True:
@@ -119,8 +135,19 @@ def main():
             if current_time - last_prediction_time >= prediction_interval:
                 print("Preprocessing ...")
 
-                processed = preprocess_frame(frame)
-                if processed is not None:
+                gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+                faces = _face_cascade.detectMultiScale(
+                    gray, scaleFactor=1.1, minNeighbors=5, minSize=(30, 30)
+                )
+
+                if len(faces) > 0:
+                    x, y, w, h = max(faces, key=lambda rect: rect[2] * rect[3])
+                    face_crop = gray[y : y + h, x : x + w]
+                    face_resized = cv2.resize(face_crop, (48, 48))
+                    processed = (
+                        face_resized.astype(np.float32).reshape(1, 48, 48, 1) / 255.0
+                    )
+
                     # Predict
                     prediction = model.predict(processed, verbose=0)
                     emotion_idx = np.argmax(prediction[0])
@@ -130,21 +157,27 @@ def main():
                     timestamp = datetime.now().strftime("%H:%M:%S")
                     print(f"{timestamp}s : {emotion_name} , {int(confidence)}%")
 
-                    # Update overlay only when emotion changes
-                    new_text = f"{emotion_name} ({int(confidence)}%)"
-                    current_text = new_text
+                    current_text = f"{emotion_name} ({int(confidence)}%)"
+                    current_bbox = (x, y, w, h)
+                    current_color = EMOTION_COLORS.get(emotion_name, (0, 255, 0))
+                else:
+                    current_bbox = None
 
                 last_prediction_time = current_time
 
-            # Draw persistent overlay on every frame
-            if current_text:
+            # Draw persistent box and label on every frame.
+            if current_text and current_bbox is not None:
+                x, y, w, h = current_bbox
+                cv2.rectangle(frame, (x, y), (x + w, y + h), current_color, 2)
+
+                label_y = y - 10 if y - 10 > 10 else y + 20
                 cv2.putText(
                     frame,
                     current_text,
-                    (10, 30),
+                    (x, label_y),
                     cv2.FONT_HERSHEY_SIMPLEX,
-                    1,
-                    (0, 255, 0),
+                    0.7,
+                    current_color,
                     2,
                 )
 
