@@ -59,7 +59,7 @@ Trains a VGG-style CNN (V2: wider with L2 regularization) with heavy data augmen
 
 ### TensorBoard
 ```bash
-tensorboard --logdir=./logs
+tensorboard --logdir logs
 ```
 
 ### Evaluate (test accuracy)
